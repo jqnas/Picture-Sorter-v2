@@ -736,7 +736,7 @@ namespace Picture_Sorter
             }
             
             // Disable animation while repositioning
-            Image.DisableAnimation = true;
+            //Image.DisableAnimation = true;
 
             // Recover image view setting
             Image.ZoomRatio = zoomLevel;
