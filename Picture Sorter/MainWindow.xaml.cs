@@ -686,6 +686,9 @@ namespace Picture_Sorter
 
         private void ReloadImageInPlace(int angle)
         {
+            // If no image is available, return
+            if (ImageCount == 0) { return; }
+
             // Store old view angle
             var oldAngle = _currentViewAngle;
 
