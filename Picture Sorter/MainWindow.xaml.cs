@@ -311,7 +311,9 @@ namespace Picture_Sorter
             // Load templates
             LoadDestinationTemplates(_templateFilePath);
 
+            // Sets focus to the root grid
             RootGrid.Focus();
+
             // Sets focus to the image
             Image.Focus();
 
@@ -433,7 +435,7 @@ namespace Picture_Sorter
 
 
                     // Creates a new list (adds existing images if add is enabled)
-                    newImages = add ? new(ImageCount + orderedFiles.Length) : new(orderedFiles.Length);
+                    newImages = [with(add ? ImageCount + orderedFiles.Length : orderedFiles.Length)];
 
                     // Add existing images
                     if (add) { newImages.AddRange(Images); }
@@ -514,7 +516,7 @@ namespace Picture_Sorter
             finally
             {
                 // Replace current image collection
-                Images = new(newImages);
+                Images = [with(newImages)];
 
                 // Sets the maximum scroll length
                 ImageSlider.Maximum = ImageCount;
