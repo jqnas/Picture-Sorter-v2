@@ -1,6 +1,6 @@
 # Picture Sorter
 
-A modern windows application based on .NET 10.0 and WPF that allows you to view, check and sort your pictures into pre-defined folders (destinations).
+A modern windows application based on .NET 11.0 and WPF that allows you to view, check and sort your pictures into pre-defined folders (destinations).
 
 *Uses [LinkingMountainsImageZoomWPF](https://github.com/BRIZEIUM/LinkingMountainsImageZoomWPF) to display images which is licensed under the MIT license.*
 
