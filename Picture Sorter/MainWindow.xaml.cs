@@ -323,7 +323,7 @@ namespace Picture_Sorter
             {
                 _imageLoadDebounceTimer.Stop();
 
-                var index = (int)ImageSlider.Value - 1;
+                var index = (int)Math.Round(ImageSlider.Value, 0) - 1;
 
                 // If image is diabled, only scroll to position
                 if (ImageListBox.SelectedItem is ImageModel image && !image.IsEnabled)
@@ -680,7 +680,7 @@ namespace Picture_Sorter
             LookAhead(index);
 
             // Sets the image slider
-            if ((int)ImageSlider.Value != index + 1)
+            if ((int)Math.Round(ImageSlider.Value, 0) != index + 1)
             {
                 ImageSlider.Value = index + 1;
             }
@@ -1149,7 +1149,7 @@ namespace Picture_Sorter
             // If not initialized, return
             if (!IsInitialized) { return; }
 
-            if ((int)ImageSlider.Value - 1 != _currentImageIndex)
+            if ((int)Math.Round(ImageSlider.Value, 0) - 1 != _currentImageIndex)
             {
                 // Restart the timer every time the value changes
                 _imageLoadDebounceTimer.Stop();

@@ -1057,14 +1057,15 @@
 
                         <!-- Image Slider -->
                         <Slider x:Name="ImageSlider"
-                                 Style="{DynamicResource ModernSlider}"
-                                 Minimum="1" Maximum="{Binding ElementName=ImageListBox, Path=Items.Count}" TickFrequency="0.01"
-                                 Height="30"
-                                 Margin="10,0"
-                                 AutoToolTipPlacement="TopLeft"
-                                 IsMoveToPointEnabled="True"
-                                 PreviewKeyDown="ImageSlider_PreviewKeyDown"
-                                 ValueChanged="ImageSlider_ValueChanged"/>
+                                Style="{DynamicResource ModernSlider}"
+                                Minimum="1" Maximum="{Binding ElementName=ImageListBox, Path=Items.Count}" TickFrequency="0.01"
+                                Height="30"
+                                Margin="10,0"
+                                AutoToolTipPlacement="TopLeft"
+                                AutoToolTipPrecision="0"
+                                IsMoveToPointEnabled="True"
+                                PreviewKeyDown="ImageSlider_PreviewKeyDown"
+                                ValueChanged="ImageSlider_ValueChanged"/>
 
                     </StackPanel>
 
