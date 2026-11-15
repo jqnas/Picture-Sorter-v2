@@ -23,6 +23,7 @@
     <None Remove="Icons\DarkMode\ImageDate.png" />
     <None Remove="Icons\DarkMode\ImageResolution.png" />
     <None Remove="Icons\DarkMode\ImageSize.png" />
+    <None Remove="Icons\DarkMode\Link.png" />
     <None Remove="Icons\DarkMode\Mark.png" />
     <None Remove="Icons\DarkMode\Move-Down.png" />
     <None Remove="Icons\DarkMode\Move-Up.png" />
@@ -50,6 +51,7 @@
     <None Remove="Icons\LightMode\ImageDate.png" />
     <None Remove="Icons\LightMode\ImageResolution.png" />
     <None Remove="Icons\LightMode\ImageSize.png" />
+    <None Remove="Icons\LightMode\Link.png" />
     <None Remove="Icons\LightMode\Mark.png" />
     <None Remove="Icons\LightMode\Move-Down.png" />
     <None Remove="Icons\LightMode\Move-Up.png" />
@@ -73,7 +75,9 @@
     <None Remove="Icons\Picture.ico" />
   </ItemGroup>
   <ItemGroup>
+    <Resource Include="Icons\DarkMode\Link.png" />
     <Resource Include="Icons\DarkMode\SplitView.png" />
+    <Resource Include="Icons\LightMode\Link.png" />
     <Resource Include="Icons\LightMode\SideView.png" />
     <Resource Include="Icons\LightMode\SplitView.png" />
   </ItemGroup>

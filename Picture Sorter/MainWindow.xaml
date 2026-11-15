@@ -21,6 +21,7 @@
         BorderBrush="{DynamicResource TextSecondary}"
         AllowDrop="False"
         KeyDown="Window_KeyDown"
+        KeyUp="Window_KeyUp"
         PreviewKeyDown="Windoe_PreviewKeyDown"
         SizeChanged="Window_SizeChanged"
         x:Name="Window">
@@ -1248,7 +1249,7 @@
                     <!-- Seperator -->
                     <Rectangle DockPanel.Dock="Top" Stroke="{DynamicResource Seperator}" Height="2" Margin="-5,0"/>
 
-                    <!-- Toggle Thumbnails Button -->
+                    <!-- Toggle Side View Button -->
                     <ToggleButton x:Name="ToggleSideViewBtn"
                                   Style="{DynamicResource WindowToolToggleButton}"
                                   IsChecked="True"
@@ -1275,7 +1276,7 @@
                         <Image Source="{DynamicResource ThumbnailViewIcon}" Margin="5"/>
                     </ToggleButton>
 
-                    <!-- Toggle Thumbnails Button -->
+                    <!-- Toggle Split View Button -->
                     <ToggleButton x:Name="ToggleSplitViewBtn"
                                   Style="{DynamicResource WindowToolToggleButton}"
                                   IsChecked="False"
@@ -1287,6 +1288,19 @@
                                   Checked="ToggleSplitViewBtn_CheckedChanged"
                                   Unchecked="ToggleSplitViewBtn_CheckedChanged">
                         <Image Source="{DynamicResource SplitViewIcon}" Margin="5"/>
+                    </ToggleButton>
+
+                    <!-- Toggle Link Split View Button -->
+                    <ToggleButton x:Name="ToggleLinkSplitViewBtn"
+                                  Style="{DynamicResource WindowToolToggleButton}"
+                                  IsChecked="{Binding LinkSplitView}"
+                                  ToolTip="Link split view [X]"
+                                  Width="30" Height="30"
+                                  TabIndex="17"
+                                  Margin="-8,0,15,0"
+                                  Tag="{DynamicResource ToolButtonBackgroundHover}"
+                                  Visibility="{Binding ElementName=ToggleSplitViewBtn, Path=IsChecked, Converter={StaticResource BoolToVis}, FallbackValue='Collapsed', TargetNullValue='Collapsed', Mode=TwoWay}">
+                        <Image Source="{DynamicResource LinkIcon}" Margin="5"/>
                     </ToggleButton>
 
                     <!-- File Type Text -->

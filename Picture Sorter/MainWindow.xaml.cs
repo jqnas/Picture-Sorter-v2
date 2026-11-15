@@ -6,6 +6,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -13,6 +14,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using LinkingMountains.ImageZoom;
 using Microsoft.Win32;
 using Picture_Sorter.Dialogs;
 using Picture_Sorter.ImageDestinations;
@@ -144,6 +146,25 @@ namespace Picture_Sorter
 
                 // Disable all controls while loading
                 RootGrid.IsEnabled = !value;
+            }
+        } = false;
+
+        // Indicates wether a link the split views
+        public bool LinkSplitView
+        {
+            get;
+            set
+            {
+                field = value;
+
+                OnPropertyChanged(nameof(LinkSplitView));
+
+                if (value)
+                {
+                    xSplitOffset = SplitImage.TranslateX - Image.TranslateX;
+                    ySplitOffset = SplitImage.TranslateY - Image.TranslateY;
+                    zoomSplitOffset = SplitImage.ZoomRatio - Image.ZoomRatio;
+                }
             }
         } = false;
 
@@ -308,16 +329,6 @@ namespace Picture_Sorter
                 }
             }
 
-            // Load templates
-            LoadDestinationTemplates(_templateFilePath);
-
-            // Sets focus to the root grid
-            RootGrid.Focus();
-
-            // Sets focus to the image
-            Image.Focus();
-
-
             // Imagve loading on drag
             _imageLoadDebounceTimer.Tick += async (s, e) =>
             {
@@ -356,6 +367,23 @@ namespace Picture_Sorter
                     FirstImage(x => SearchFunc(x, SearchBox.Text));
                 }
             };
+
+            // Get the descriptor for the zoom and position properties
+            DependencyPropertyDescriptor.FromProperty(ImageZoom.ZoomRatioProperty, typeof(ImageZoom)).AddValueChanged(Image, SyncSplitImage);
+            DependencyPropertyDescriptor.FromProperty(ImageZoom.TranslateXProperty, typeof(ImageZoom)).AddValueChanged(Image, SyncSplitImage);
+            DependencyPropertyDescriptor.FromProperty(ImageZoom.TranslateYProperty, typeof(ImageZoom)).AddValueChanged(Image, SyncSplitImage);
+            DependencyPropertyDescriptor.FromProperty(ImageZoom.ZoomRatioProperty, typeof(ImageZoom)).AddValueChanged(SplitImage, SyncImage);
+            DependencyPropertyDescriptor.FromProperty(ImageZoom.TranslateXProperty, typeof(ImageZoom)).AddValueChanged(SplitImage, SyncImage);
+            DependencyPropertyDescriptor.FromProperty(ImageZoom.TranslateYProperty, typeof(ImageZoom)).AddValueChanged(SplitImage, SyncImage);
+
+            // Load templates
+            LoadDestinationTemplates(_templateFilePath);
+
+            // Sets focus to the root grid
+            RootGrid.Focus();
+
+            // Sets focus to the image
+            Image.Focus();
         }
 
         private void Image_PropertyChanged(object sender, PropertyChangedEventArgs e)
@@ -1238,6 +1266,9 @@ namespace Picture_Sorter
             // If serach box is active, return
             if (SearchBox.IsFocused || SearchBox.IsKeyboardFocusWithin || IsLoading) { return; }
 
+            // Toggle link split view on pressing and holding shift
+            if ((e.Key == Key.LeftShift || e.Key == Key.RightShift) && !e.IsRepeat) { ToggleLinkSplitView(); }
+            
             // Localize
             var destinationCount = DestinationCount;
 
@@ -1289,6 +1320,8 @@ namespace Picture_Sorter
             }
             // Toggle full resolution
             else if (e.Key == Key.R) { ToggleFullResolution(); }
+            // Toggle link split view
+            else if (e.Key == Key.X) { ToggleLinkSplitView(); }
             // Add destinations
             else if (e.Key == Key.D && IsControl) { AddFolderDestinations(); }
             // Undo
@@ -1335,6 +1368,12 @@ namespace Picture_Sorter
 
             // Mark event as handled
             e.Handled = true;
+        }
+
+        private void Window_KeyUp(object sender, KeyEventArgs e)
+        {
+            // Toggle link split view on pressing and holding shift
+            if ((e.Key == Key.LeftShift || e.Key == Key.RightShift) && !e.IsRepeat) { ToggleLinkSplitView(); }
         }
 
         private void Windoe_PreviewKeyDown(object sender, KeyEventArgs e)
@@ -1739,6 +1778,77 @@ namespace Picture_Sorter
             CurrentSplitViewImage.IsInSplitView = true;
 
             _activatingSplitView = false;
+        }
+
+        private void ToggleLinkSplitView()
+        {
+            LinkSplitView = !LinkSplitView;
+        }
+
+        private double xSplitOffset = 0;
+        private double ySplitOffset = 0;
+        private double zoomSplitOffset = 0;
+        private readonly Lock _syncLock = new();
+        private async void SyncSplitImage(object sender, EventArgs args)
+        {
+            // Check if linking is enabled
+            if (LinkSplitView)
+            {
+                // If already syncing, return
+                if (_syncLock.TryEnter())
+                {
+                    // Disabled animations to ensure an instant sync
+                    Image.DisableAnimation = true;
+                    SplitImage.DisableAnimation = true;
+
+                    await Task.Yield();
+
+                    // Sync the zoom level
+                    SplitImage.ZoomRatio = Image.ZoomRatio + zoomSplitOffset;
+
+                    // Syncs the position
+                    SplitImage.TranslateX = Image.TranslateX + xSplitOffset;
+                    SplitImage.TranslateY = Image.TranslateY + ySplitOffset;
+
+                    // Reenable animations
+                    Image.DisableAnimation = false;
+                    SplitImage.DisableAnimation = false;
+
+                    // Exit the sync lock
+                    _syncLock.Exit();
+                }
+            }
+        }
+
+        private async void SyncImage(object sender, EventArgs args)
+        {
+            // Check if linking is enabled
+            if (LinkSplitView)
+            {
+                // If already syncing, return
+                if (_syncLock.TryEnter())
+                {
+                    // Disabled animations to ensure an instant sync
+                    Image.DisableAnimation = true;
+                    SplitImage.DisableAnimation = true;
+
+                    await Task.Yield();
+
+                    // Sync the zoom level
+                    Image.ZoomRatio = SplitImage.ZoomRatio - zoomSplitOffset;
+
+                    // Syncs the position
+                    Image.TranslateX = SplitImage.TranslateX - xSplitOffset;
+                    Image.TranslateY = SplitImage.TranslateY - ySplitOffset;
+
+                    // Reenable animations
+                    Image.DisableAnimation = false;
+                    SplitImage.DisableAnimation = false;
+
+                    // Exit the sync lock
+                    _syncLock.Exit();
+                }
+            }
         }
         #endregion
 

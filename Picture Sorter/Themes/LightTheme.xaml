@@ -60,5 +60,6 @@
     <BitmapImage x:Key="PlusIcon" UriSource="/Icons/LightMode/Plus.png"/>
     <BitmapImage x:Key="EditIcon" UriSource="/Icons/LightMode/Edit.png"/>
     <BitmapImage x:Key="SplitViewIcon" UriSource="/Icons/LightMode/SplitView.png"/>
+    <BitmapImage x:Key="LinkIcon" UriSource="/Icons/LightMode/Link.png"/>
 
 </ResourceDictionary>
