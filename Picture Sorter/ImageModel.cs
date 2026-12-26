@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Drawing;
 using System.IO;
 using System.Threading.Tasks;
 using System.Windows;
@@ -16,6 +17,9 @@ namespace Picture_Sorter
     {
         // Indicates wether the image information (Date, Size, ...) have been loaded already
         private bool _loadedInformation = false;
+
+        // Indicates wether the image metadata (Orientation, ...) have been loaded already
+        private bool _loadedMetadata = false;
 
         // Indicates wether the thumbnail is beeing loaded
         private bool _isThumbnailLoading;
@@ -110,6 +114,42 @@ namespace Picture_Sorter
                 }
 
                 // Return the thumbnail (may be null if not loaded yet)
+                return field;
+            }
+        }
+
+        /// <summary>
+        /// Gets the EXIF orientation value for the image.
+        /// </summary>
+        /// <remarks>Returns 0 when the orientation metadata is unavailable or cannot be read.</remarks>
+        public ushort ExifOrientation
+        {
+            get
+            {
+                // Check if the metadata has already been loaded
+                if (!_loadedMetadata)
+                {
+                    try
+                    {
+                        var frame = BitmapFrame.Create(new Uri(SourcePath, UriKind.Absolute), BitmapCreateOptions.DelayCreation, BitmapCacheOption.None);
+                        const string query = "/app1/ifd/{ushort=274}";
+                        if (frame.Metadata is BitmapMetadata metadata &&
+                            metadata.ContainsQuery(query) &&
+                            metadata.GetQuery(query) is ushort orientation)
+                        {
+                            field = orientation;
+                        }
+                    }
+                    catch
+                    {
+                        // Default orientation if not found or an error occurs
+                        field = 0;
+                    }
+
+                    // Mark metadata as loaded
+                    _loadedMetadata = true;
+                }
+
                 return field;
             }
         }
@@ -479,6 +519,18 @@ namespace Picture_Sorter
             bmp.UriSource = new Uri(SourcePath, UriKind.Absolute);
             bmp.CacheOption = BitmapCacheOption.OnLoad;
             bmp.DecodePixelWidth = 70; // Decode thumbnails with max. 70 pixels width
+            if (ExifOrientation is 1 or 3 or 6 or 8)
+            {
+                // Apply the EXIF orientation to the bitmap
+                bmp.Rotation = ExifOrientation switch
+                {
+                    1 => Rotation.Rotate0,
+                    3 => Rotation.Rotate180,
+                    6 => Rotation.Rotate90,
+                    8 => Rotation.Rotate270,
+                    _ => throw new ArgumentOutOfRangeException(nameof(ExifOrientation), $"Unexpected orientation value: {ExifOrientation}"),
+                };
+            }
             bmp.EndInit();
 
             // Freeze bitmap for preformance.

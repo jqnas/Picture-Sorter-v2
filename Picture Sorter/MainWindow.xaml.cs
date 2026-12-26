@@ -5,6 +5,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Security.Policy;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -769,7 +770,7 @@ namespace Picture_Sorter
             }
             
             // Disable animation while repositioning
-            //Image.DisableAnimation = true;
+            Image.DisableAnimation = true;
 
             // Recover image view setting
             Image.ZoomRatio = zoomLevel;
@@ -787,6 +788,18 @@ namespace Picture_Sorter
             bitmap.UriSource = new Uri(image.SourcePath, UriKind.Absolute);
             bitmap.CacheOption = BitmapCacheOption.OnLoad; // Prevents file locking
             if (!LoadFullResolution) { bitmap.DecodePixelWidth = 1920; }
+            if (image.ExifOrientation is 1 or 3 or 6 or 8)
+            {
+                // Apply the EXIF orientation to the bitmap
+                bitmap.Rotation = image.ExifOrientation switch
+                {
+                    1 => Rotation.Rotate0,
+                    3 => Rotation.Rotate180,
+                    6 => Rotation.Rotate90,
+                    8 => Rotation.Rotate270,
+                    _ => throw new ArgumentOutOfRangeException(nameof(image.ExifOrientation), $"Unexpected orientation value: {image.ExifOrientation}"),
+                };
+            }
             bitmap.EndInit();
             bitmap.Freeze();
             return bitmap;
@@ -941,6 +954,7 @@ namespace Picture_Sorter
                     rotatedBitmap.Source = _currentImage;
                     rotatedBitmap.Transform = new RotateTransform(newAngle);
                     rotatedBitmap.EndInit();
+                    rotatedBitmap.Freeze();
 
                     // Sets the image source
                     Image.Source = rotatedBitmap;
